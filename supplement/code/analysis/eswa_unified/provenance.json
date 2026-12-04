@@ -1,0 +1,7 @@
+{
+  "original": "opt/runs/eswa_unified_20261204",
+  "replayed_method": "edge_adapter",
+  "replaced_method": "e2e_insertion",
+  "replayed_episodes": 150,
+  "note": "Other episodes and original protocol are retained unchanged in original run."
+}
