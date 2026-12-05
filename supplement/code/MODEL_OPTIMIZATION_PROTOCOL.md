@@ -22,8 +22,8 @@
 2. **强化release-floor割族**：`strengthen_conflicts`默认开启，小冲突（|K|≤8）在保持不可行性的前提下下调释放下界以收紧证书；割族消融用同一开关关闭该步骤。`Plain floor`变体关闭下界下调，`tuple no-good`变体使用路径元组排除。
 3. **端到端事件预算**：`end_to_end_budget=True`时0.1秒预算自策略入口起算，初始化占用同一预算；默认协议仍在初始化后另起算。`enable_search=False`给出与延续、基线构造隔离的无搜索对照。
 
-`scripts/run_rosr.py --protocol eswa`直接给出该参数组合，`--protocol historical`保留默认组合。
+`scripts/run_rosr.py --protocol benchmark`直接给出该参数组合，`--protocol historical`保留默认组合。
 
-统一基准为每个工况30条成对任务流，grid种子20463000–20463029、合肥种子20464000–20464029，包含RCR、Density、Joint DR、Coalition-V、DPSO、Lyapunov、E2E、E2E-RP、EDF-RP、无搜索对照、两种割族以及0.1秒/2.0秒两档ALNS。结果与绘图脚本随包分发：`supplement/code/analysis/eswa_unified/`保存聚合结果与逐流观测，`render_eswa_results.py`据此重建论文表格宏，`make_eswa_results_figure.py`重建图3（边缘负载扫描与价值—时间帕累托对比）。E2E臂的归档替换过程记录在`supplement/code/analysis/eswa_unified/provenance.json`，该记录需要原始未修正运行目录方可重放，重建已分发结果时不需要。
+统一基准为每个工况30条成对任务流，grid种子20463000–20463029、合肥种子20464000–20464029，包含RCR、Density、Joint DR、Coalition-V、DPSO、Lyapunov、E2E、E2E-RP、EDF-RP、无搜索对照、两种割族以及0.1秒/2.0秒两档ALNS。结果与绘图脚本随包分发：`supplement/code/analysis/benchmark_results/`保存聚合结果与逐流观测，`render_benchmark_tables.py`据此重建论文表格宏，`plot_benchmark_results.py`重建图3（边缘负载扫描与价值—时间帕累托对比）。E2E臂的归档替换过程记录在`supplement/code/analysis/benchmark_results/provenance.json`，该记录需要原始未修正运行目录方可重放，重建已分发结果时不需要。
 
 79项机制测试在本包内全绿，`scripts/verify_package.py`校验冻结源码指纹、冻结模型指纹与协议说明指纹。墙钟停止仍可能产生执行变化，任何比较数值需用固定种子重新确认。

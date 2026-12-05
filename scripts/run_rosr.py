@@ -36,12 +36,12 @@ def main(default_protocol="historical"):
     ap.add_argument('--seed', type=int, default=20351000)
     ap.add_argument('--profile', default='coupled_primary')
     ap.add_argument('--output', default=None)
-    ap.add_argument('--protocol', choices=('eswa', 'historical'), default=default_protocol)
+    ap.add_argument('--protocol', choices=('benchmark', 'historical'), default=default_protocol)
     ap.add_argument('--beta', type=float, default=None)
     ap.add_argument('--max-depth', type=int, default=None)
     ap.add_argument('--seconds', type=float, default=None)
     args = ap.parse_args()
-    if args.protocol == 'eswa' and args.beta is not None:
+    if args.protocol == 'benchmark' and args.beta is not None:
         ap.error('--beta applies to the historical protocol only')
     if args.output is not None:args.output=str(output_directory(args.output))
 
@@ -49,7 +49,7 @@ def main(default_protocol="historical"):
     print(json.dumps({'frozen_hashes_verified': len(hashes)}))
 
     kw = {}
-    if args.protocol == 'eswa':
+    if args.protocol == 'benchmark':
         kw.update(beta=0, use_exposure=False, end_to_end_budget=True)
     for key, val in (('beta', args.beta), 
                      ('max_depth', args.max_depth), ('seconds', args.seconds)):

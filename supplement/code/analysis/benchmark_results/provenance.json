@@ -1,5 +1,5 @@
 {
-  "original": "opt/runs/eswa_unified_20261204",
+  "original": "Unified benchmark run dated 2026-12-04 (before E2E correction)",
   "replayed_method": "edge_adapter",
   "replaced_method": "e2e_insertion",
   "replayed_episodes": 150,

@@ -13,12 +13,12 @@ From the integrated package root:
     python -B supplement/code/analysis/verify_review_fixes.py
     python -B supplement/code/analysis/verify_protected_nosearch.py
 
-The ESWA tables and Figure 3 are rebuilt with:
+The manuscript benchmark tables and Figure 3 are rebuilt with:
 
-    python -B supplement/code/analysis/render_eswa_results.py supplement/code/analysis/eswa_unified <output-dir>
-    python -B supplement/code/analysis/make_eswa_results_figure.py
+    python -B supplement/code/analysis/render_benchmark_tables.py supplement/code/analysis/benchmark_results ../rcr_tables
+    python -B supplement/code/analysis/plot_benchmark_results.py --output ../rcr_figures/fig10_results.pdf
 
-`analysis/eswa_unified/` holds the recorded unified benchmark (30 paired
+`analysis/benchmark_results/` holds the recorded unified benchmark (30 paired
 streams per workload) that every table and figure of the manuscript is built
 from. The historic per-stream CSV summaries required by
 `analysis/reanalyse_paired_results.py` are included at

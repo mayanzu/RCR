@@ -1,4 +1,4 @@
-"""Run the simplified ESWA policy and paired controls under a frozen protocol."""
+"""Run the benchmarked RCR policy and paired controls under a frozen protocol."""
 import argparse
 import hashlib
 import json
@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import asdict
 from pathlib import Path
 
-from run_eswa_experiments import (
+from run_policy_comparison import (
     CODE, ROOT, PROFILES, aggregate, audit, fingerprint, model, np, run_episode,
     scipy, write_json,
 )

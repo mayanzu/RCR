@@ -1,6 +1,6 @@
 """Frozen core identity, original entrypoint provenance, and current source layout.
 
-The distributed core is the ESWA-revision policy: the Exposure rule and the
+The distributed core is the benchmarked RCR policy: the Exposure rule and the
 ready-queue score are switchable and disabled by the benchmarked protocol, the
 strengthened release-floor cut family is selectable, and the search layer runs
 under an end-to-end event budget.  Entrypoint adapters changed for layout only;
@@ -13,7 +13,7 @@ FROZEN_POLICY = {
  'compact_ties': True,
  'conflict_cuts': True,
  'max_depth': 3,
- 'protocol_sha256': 'dd2624e039978d2c00b1314cb7ce87a1671cb15db5083924e2ac905fc42028cb',
+ 'protocol_sha256': '95401594cd7ce16a620f87bb30a997b93a64e8e2c57ad10845791a8e1f6269b7',
  'seconds': 0.1,
  'source_sha256': '0dfb21cb434aa02a8db8fa6f5d4c15c8ba9b3ccf9793e1143e107c1aec4ffe73',
  'version': 'release_conflict_continuation_2026-10-25',
@@ -76,7 +76,7 @@ EXPECTED_SOURCES = {
  'code/runtime/model.py': '4568e58e0f9f3e2db63550ac01c06b562a2b3a951750e3d457a1da1d9aec32ff',
  'code/runtime/routing.py': '23164053f0ce13200b3d8cdf657786e63e9a19f35b94955c0e62ab36a03c7a17',
  'scripts/run_model_bench.py': 'e3eedebd539f75f3e7ace019430c604ee67b7b828bcca97ae34488e29c005469',
- 'scripts/run_rosr.py': '595f5f1ffdd27820d923dc45147e7177564cac202760744f30f105a7f19d95a2',
+ 'scripts/run_rosr.py': '8c2e1e68ecacbc8e602dda7753b6d5a6ae794936ed28e16dde467f42c9ada000',
  'scripts/run_rosr_bench.py': '2be12b7a49a274bae347a6f3668a5d1c8057d8dd0957542d2a577ff1cec1d507',
  'scripts/run_scale.py': '4d52072834e6a89250d87b0682aa9eb599d34eca1bf52991ef885d3458dbe2a1',
  'scripts/verify_package.py': 'd5aeafb64151c2cd539f45a308672d1e18ac957e65e39791ca862eb1fdc2f28b',

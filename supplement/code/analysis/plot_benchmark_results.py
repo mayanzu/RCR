@@ -1,10 +1,10 @@
-"""Render the Section 6 results figure from the completed unified ESWA benchmark.
+"""Render the Section 6 results figure from the recorded unified benchmark.
 
 Panel (a) uses the edge-multiplier sweep of Table 6 (tab:m_transition); panel (b)
 uses the value/time pairs of Tables 5 and 8 (tab:reference, tab:probes).  Both are
 read from the run results so the figure cannot drift from the reported tables.
 
-    python -B code/analysis/make_eswa_results_figure.py
+    python -B supplement/code/analysis/plot_benchmark_results.py
 """
 import json
 from pathlib import Path
@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import NullFormatter
 
 HERE = Path(__file__).resolve().parent
-RUN = HERE / "eswa_unified"
+RUN = HERE / "benchmark_results"
 OUT = HERE / "fig10_results.pdf"
 
 # Sweep profiles in the order of increasing edge processing multiplier.
@@ -178,4 +178,10 @@ def make_figure(run=RUN, out=OUT):
 
 
 if __name__ == "__main__":
-    print(make_figure())
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", type=Path, default=RUN, help="Directory with recorded or rerun results")
+    parser.add_argument("--output", type=Path, default=OUT, help="Destination PDF")
+    args = parser.parse_args()
+    print(make_figure(args.run, args.output))

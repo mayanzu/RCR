@@ -1,4 +1,4 @@
-"""Build LaTeX tables and claims from the completed unified ESWA benchmark."""
+"""Build LaTeX tables and claims from the recorded unified benchmark."""
 import argparse
 import csv
 import json
@@ -191,23 +191,29 @@ def results(run):
     return content, "\n".join(lines) + "\n"
 
 
-def render(run, dest):
+def render(run, dest, macro_prefix="RCR"):
+    if not macro_prefix.isascii() or not macro_prefix.isalpha():
+        raise ValueError("The LaTeX macro prefix must contain only ASCII letters.")
     dest.mkdir(parents=True, exist_ok=True)
     if all((run / net / "results.json").exists() for net in ("grid", "hefei")):
         content, supplementary = results(run)
-        (dest / "eswa_supp_stats.tex").write_text(supplementary, encoding="ascii")
+        (dest / "benchmark_paired_stats.tex").write_text(supplementary, encoding="ascii")
     else:
         content = dict(Abstract="", Reference=table("reference"), Sweep=table("m_transition"),
                        Cut=table("cut_ablation"), Alns=table("probes"),
                        Road=table("osm"), Conclusion="")
-    output = "".join(f"\\newcommand{{\\ESWA{key}Result}}{{%\n{value}\n}}\n"
+    output = "".join(f"\\newcommand{{\\{macro_prefix}{key}Result}}{{%\n{value}\n}}\n"
                      for key, value in content.items())
-    (dest / "eswa_results.tex").write_text(output, encoding="ascii")
+    (dest / "benchmark_tables.tex").write_text(output, encoding="ascii")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("dest", type=Path)
+    parser.add_argument("--macro-prefix", default="RCR", help="LaTeX macro prefix (ASCII letters)")
     args = parser.parse_args()
-    render(args.run, args.dest)
+    try:
+        render(args.run, args.dest, macro_prefix=args.macro_prefix)
+    except ValueError as exc:
+        parser.error(str(exc))

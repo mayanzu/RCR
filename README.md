@@ -18,7 +18,7 @@ checks both trajectories against the physical and action audits.
 
 The package contains one implementation tree (`code/`, `scripts/`, `tests/`),
 the supplementary analyses that import it, the recorded unified benchmark
-behind every table and figure of the manuscript, the retained Hefei road-network
+used by the benchmark tables and Figure 3, the retained Hefei road-network
 evidence with its 450 recorded episodes, and five per-stream result summary
 tables used by the statistical reanalyses.
 
@@ -43,25 +43,25 @@ switches:
   so initialization and search share one budget. `enable_search=False` yields
   the matched no-search control.
 
-`scripts/run_rosr.py --protocol eswa` selects this configuration. The default
+`scripts/run_rosr.py --protocol benchmark` selects this configuration. The default
 protocol, named `historical`, keeps the earlier parameter combination
 (`beta=0.25`, the Exposure rule enabled, and the additional-search budget
 started after initialization).
 
-The unified benchmark behind every table and figure of the manuscript is
+The recorded data for the benchmark tables and Figure 3 are
 distributed with the package:
 
-- `supplement/code/analysis/eswa_unified/`: aggregated results, per-episode
+- `supplement/code/analysis/benchmark_results/`: aggregated results, per-episode
   observations and the run provenance for the 30 paired streams of each
   workload (grid seeds 20463000-20463029, Hefei seeds 20464000-20464029).
-- `supplement/code/analysis/render_eswa_results.py`: rebuilds the manuscript
+- `supplement/code/analysis/render_benchmark_tables.py`: rebuilds the manuscript
   table macros from those results.
-- `supplement/code/analysis/make_eswa_results_figure.py`: rebuilds Figure 3, the
+- `supplement/code/analysis/plot_benchmark_results.py`: rebuilds Figure 3, the
   edge-load sweep and the value-time Pareto comparison.
-- `supplement/code/analysis/run_eswa_unified.py`: reruns the unified benchmark
+- `supplement/code/analysis/run_unified_benchmark.py`: reruns the unified benchmark
   with the corrected E2E baseline (`edge_adapter`) used by the manuscript. The
   archival repair that replaced the defective `e2e_insertion` arm is recorded
-  in `supplement/code/analysis/eswa_unified/provenance.json`; reproducing the
+  in `supplement/code/analysis/benchmark_results/provenance.json`; reproducing the
   distributed results does not require the original pre-correction run.
 
 Wall-clock limits, hardware and solver versions still change trajectories and
@@ -94,12 +94,12 @@ python -m venv ..\rcr_venv
 ..\rcr_venv\Scripts\python.exe -B scripts\run_rosr.py --seed 20460400 --profile tighter_deadlines
 ```
 
-Add `--protocol eswa` to run the benchmarked policy (Exposure rule and
+Add `--protocol benchmark` to run the benchmarked policy (Exposure rule and
 ready-queue score disabled, strengthened release-floor cuts enabled, 0.1 s
 end-to-end event budget) instead of the default protocol:
 
 ```powershell
-..\rcr_venv\Scripts\python.exe -B scripts\run_rosr.py --seed 20460400 --profile tighter_deadlines --protocol eswa
+..\rcr_venv\Scripts\python.exe -B scripts\run_rosr.py --seed 20460400 --profile tighter_deadlines --protocol benchmark
 ```
 
 The verification command checks the retained Python source hashes, the frozen
@@ -149,21 +149,22 @@ The manuscript tables and Figure 3 are rebuilt from the distributed benchmark
 results with:
 
 ```powershell
-python -B supplement\code\analysis\render_eswa_results.py supplement\code\analysis\eswa_unified <output-dir>
+python -B supplement\code\analysis\render_benchmark_tables.py supplement\code\analysis\benchmark_results ..\rcr_tables
 python -m pip install matplotlib==3.10.9
-python -B supplement\code\analysis\make_eswa_results_figure.py
+python -B supplement\code\analysis\plot_benchmark_results.py --output ..\rcr_figures\fig10_results.pdf
 ```
 
-`render_eswa_results.py` writes the manuscript table macros and the paired
-statistics table; `make_eswa_results_figure.py` writes `fig10_results.pdf` next
-to the script and needs `matplotlib` in addition to the pinned dependencies.
+`render_benchmark_tables.py` writes `benchmark_tables.tex` with `RCR`-prefixed
+LaTeX macros and `benchmark_paired_stats.tex` with the paired statistics. Use
+`--macro-prefix` to match an existing template. `plot_benchmark_results.py`
+writes `fig10_results.pdf` and requires `matplotlib`.
 
 For a short simulation check of the whole unified matrix, run one task stream
 per workload. Set `--count 30` to rerun the paper-sized matrix using its
 published seeds. Use a new output directory for either run.
 
 ```powershell
-python -B supplement\code\analysis\run_eswa_unified.py ../eswa_smoke --count 1 --workers 4
+python -B supplement\code\analysis\run_unified_benchmark.py ../rcr_benchmark_smoke --count 1 --workers 4
 ```
 
 `scripts\verify_package.py` checks the retained Python source hashes, the frozen
@@ -193,9 +194,8 @@ monolithic MILP comparison.
   dependencies for rebuilding the road graph or its figure. The retained graph
   and trace replay do not require rebuilding it or querying a live map service.
 
-The complete manuscript and its editable source files are submitted separately.
-This archive can be supplied as one supplementary item; a data repository link
-or an explanation of unavailable data may still be required at submission.
+This package includes the code, recorded data, and commands for regenerating
+the reported analyses. Manuscript source files are distributed separately.
 
 ## Contents
 
@@ -208,7 +208,7 @@ or an explanation of unavailable data may still be required at submission.
 - `requirements.txt`: pinned runtime dependencies.
 - `supplement/code/analysis/`: supplementary experiments, the recorded unified
   benchmark, and the table and figure generators.
-- `supplement/code/analysis/eswa_unified/`: recorded unified benchmark results.
+- `supplement/code/analysis/benchmark_results/`: recorded unified benchmark results.
 - `supplement/opt/osm_hefei/`: the retained Hefei road network and its 450
   recorded case episodes.
 
