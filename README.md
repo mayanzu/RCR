@@ -10,6 +10,57 @@ This package runs and verifies the algorithm standalone. The core algorithm,
 model, and comparison policies retain their original sources; scripts are
 adapted to this package layout.
 
+## Extended benchmarks in v2.0.1
+
+This version adds 1,440 episode records and 39 paired comparisons to the
+existing grid and road experiments. The core policy is unchanged.
+
+| Experiment | Workloads | Methods | Episodes |
+| --- | ---: | ---: | ---: |
+| Reserved TDMA with nominal bandwidth | 4 | 6 | 720 |
+| Reduced bandwidth and heterogeneous payloads | 3 | 6 | 540 |
+| Edge congestion at 30 and 50 ms | 2 | 3 | 180 |
+
+### Verify and render the recorded results
+
+Run from the extracted repository root with Python 3.12. Matplotlib is
+needed only for figures. The checks use the recorded observations and
+do not require rerunning the optimizer.
+
+```sh
+python -m pip install -r requirements.txt
+python -B scripts/verify_package.py
+python -B supplement/code/analysis/verify_extended.py
+python -B supplement/code/analysis/render_iotj_tables.py
+python -m pip install matplotlib==3.10.9
+python -B supplement/code/analysis/make_iotj_figures.py
+```
+
+The verifier checks the 30 seeds per condition, matching TDMA stream hashes,
+method means, paired differences and confidence intervals, win/tie/loss counts,
+signed-rank tests and within-family Holm corrections. The tight-budget CSV
+records seed IDs but has no stream hashes. The bounds and matched MILP
+measurements are summary files and are outside this statistical check.
+
+The renderers read `benchmark_results/` and `extended_results/` under
+`supplement/code/analysis/`. They produce the main benchmark tables,
+the paired comparison table, and the TDMA and edge-load plots in
+`../<repository-name>_runs/paper/`. Historical diagnostics and conceptual
+diagrams are outside these two renderers.
+
+### Run new experiments
+
+```sh
+python -B supplement/code/analysis/run_iotj_additions.py --part all --workers 6
+python -B supplement/code/analysis/run_iotj_wireless_sens.py
+```
+
+Use `--part ub`, `--part tdma`, `--part cuts` or `--part mono` to run
+one component of the first command. New runs write to the sibling
+`<repository-name>_runs/extended_results/` directory. Repeating a component
+replaces its outputs there. Recorded results remain intact. Wall-clock
+budgets make new trajectories and timing sensitive to CPU load and hardware.
+
 ## Scope
 
 The simulator generates synthetic task streams from the supplied seeds. A
