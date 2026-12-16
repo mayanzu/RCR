@@ -11,6 +11,7 @@ The retained CSVs contain per-stream summaries, not the original per-event trace
 - `supplement/code/analysis/run_matched_monolithic.py` and `matched_monolithic_summary.json`: strictly serial, matched-snapshot 30-stream comparison of LBBD, prefix-only monolithic MILP, and Eq. (6)-strengthened monolithic MILP.
 - `supplement/code/analysis/run_alns_control.py`: standalone audited runners for `ALNSPolicy` and adaptive `ALNSv2`.
 - `supplement/code/analysis/run_work_budget_repro.py` and `supplement/code/opt/work_budget.py`: deterministic solver work-budget repeatability verifier (256 MIP nodes, 16 MIP calls, 10,000 LP iterations).
+- `supplement/code/analysis/rcr_upgraded.py`, `run_iotj_upgrade_experiments.py`, `verify_upgrade.py`, and `upgrade_results/`: v2.1.0 exact FB-DP release-floor lifting, 2×2 orthogonal cut ablation, full-episode monolithic MILP benchmarks, non-paused real-time compute-latency injection, and 3-RSU spatially heterogeneous Hefei V2I-TDMA runs (leaving frozen `code/rosr/` and `code/runtime/` untouched).
 
 ## Benchmarked configuration and integrity records
 

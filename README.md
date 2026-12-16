@@ -10,6 +10,33 @@ This package runs and verifies the algorithm standalone. The core algorithm,
 model, and comparison policies retain their original sources; scripts are
 adapted to this package layout.
 
+## Exact FB-DP lifting, 3-RSU V2I-TDMA, and latency upgrades in v2.1.0
+
+This release adds the exact forward--backward subset DP (FB-DP) analytical release-floor lifting solver (`supplement/code/analysis/rcr_upgraded.py`), 2×2 orthogonal cut ablations, full-episode monolithic MILP comparisons, non-paused real-time compute-latency injection checks, and the 3-RSU spatially heterogeneous 5.9 GHz V2I-TDMA experiment on the 3,113-node Hefei road network (`supplement/code/analysis/upgrade_results/`). The frozen core under `code/rosr/` and `code/runtime/` remains byte-identical so `scripts/verify_package.py` stays 100% green.
+
+| Addition in v2.1.0 | Scope | Recorded File |
+| --- | --- | --- |
+| 2×2 orthogonal cut ablation + persistent cut injection | Edge limited, Primary, Tight deadlines (30 streams) | `upgrade_results/cut_ortho_results.json` |
+| No-search sweep ($m\in\{1,2,3\}$), full-ep.\ monolithic MILP, non-paused latency | 30 paired streams per setting | `upgrade_results/closures_results.json` |
+| Hefei 3-RSU spatially heterogeneous V2I-TDMA + fixed-delay ALNS 0.1 s | 3,113-node directed road graph (30 streams × 7 methods) | `upgrade_results/hefei_v2i_results.json` |
+
+### Verify and render v2.1.0 results
+
+```sh
+python -B scripts/verify_package.py
+python -B supplement/code/analysis/verify_extended.py
+python -B supplement/code/analysis/verify_upgrade.py
+python -B supplement/code/analysis/render_iotj_tables.py
+python -B supplement/code/analysis/make_iotj_figures.py
+python -B supplement/code/analysis/make_hefei_v2i_figure.py
+```
+
+To rerun the v2.1.0 experiment suite into a sibling `<repository-name>_runs/upgrade_results/` folder:
+
+```sh
+python -B supplement/code/analysis/run_iotj_upgrade_experiments.py --part all --workers 6
+```
+
 ## Extended benchmarks in v2.0.1
 
 This version adds 1,440 episode records and 39 paired comparisons to the

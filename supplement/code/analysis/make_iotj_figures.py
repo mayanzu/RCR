@@ -39,7 +39,7 @@ SWEEP = [
 PANELS = [("coupled_primary", "Primary ($m=1.5$)"), ("edge_dominant", "Edge limited ($m=2.5$)")]
 METHODS = [
     ("rcr", "RCR (Full)", "#176b78", "o"),
-    ("density", "Layer-1 (Density)", "#a0552e", "s"),
+    ("density", "Density", "#a0552e", "s"),
     ("joint_dr", "Joint DR", "#3d5a80", "^"),
     ("alns_100ms", "ALNS 0.1 s", "#6ba3ad", "D"),
     ("alns_2s", "ALNS 2.0 s", "#8c6a5d", "v"),
@@ -107,23 +107,21 @@ def make_results_fig():
     twin.bar(m, gain, width=0.16, color=BAR, edgecolor=EDGE, linewidth=0.6, alpha=0.55, zorder=1)
     twin.errorbar(m, gain, yerr=[low, high], fmt="none", ecolor="#4d565b",
                   elinewidth=0.8, capsize=2.5, capthick=0.8, zorder=2)
-    twin.set_ylabel("RCR $-$ Layer-1 (pp)", fontsize=8.5, color=TEXT)
+    twin.set_ylabel("RCR $-$ Density (pp)", fontsize=8.5, color=TEXT)
     twin.set_ylim(0, 2.65)
     twin.tick_params(colors=TEXT, labelsize=7.8, length=3.0, width=0.7)
     twin.spines["top"].set_visible(False)
     twin.spines["left"].set_visible(False)
     twin.spines["right"].set_color(EDGE)
     twin.spines["bottom"].set_color(EDGE)
-    twin.annotate("Peak gain at $m=2.0$–$2.5$", xy=(2.25, 2.08),
-                  fontsize=7.5, color=TEXT, ha="center")
     style_ax(left)
 
     # Panel (b)
     offsets = [
-        {"RCR (Full)": (0, 6, "center"), "Layer-1 (Density)": (5, -2, "left"),
+        {"RCR (Full)": (0, 6, "center"), "Density": (5, -2, "left"),
          "Joint DR": (0, -11, "center"), "ALNS 0.1 s": (0, -11, "center"),
          "ALNS 2.0 s": (-2, 6, "right")},
-        {"RCR (Full)": (0, 6, "center"), "Layer-1 (Density)": (5, -3, "left"),
+        {"RCR (Full)": (0, 6, "center"), "Density": (5, -3, "left"),
          "Joint DR": (-5, -3, "right"), "ALNS 0.1 s": (4, -10, "left"),
          "ALNS 2.0 s": (0, 6, "center")},
     ]
@@ -152,7 +150,7 @@ def make_results_fig():
     upper.tick_params(labelbottom=False)
     lower.set_xlabel("Episode planning time (s, log scale)", fontsize=8.5, color=TEXT)
 
-    fig.text(left.get_position().x0, 0.945, "(a) Completed value and Layer-2 gain across edge load",
+    fig.text(left.get_position().x0, 0.945, "(a) Completed value and gain over Density",
              fontsize=8.8, color=TEXT, ha="left", va="bottom", fontweight="bold")
     fig.text(upper.get_position().x0, 0.945, "(b) Value against episode planning time",
              fontsize=8.8, color=TEXT, ha="left", va="bottom", fontweight="bold")
@@ -171,24 +169,26 @@ def make_tdma_fig():
     arms = {(a["group"], a["method"]): a for a in (*tdma["arms"], *tsens["arms"])}
 
     workloads = [
-        ("primary_tdma", "Primary\n($B{=}1.0$)"),
-        ("tdma_rate_075", "Degraded\n($B{=}0.75$)"),
-        ("tdma_rate_050", "Severe\n($B{=}0.50$)"),
+        ("primary_tdma", "Primary\n($\\beta{=}1$)"),
+        ("edge_limited_tdma", "Edge ltd.\n($\\beta{=}1$)"),
+        ("tight_deadlines_tdma", "Tight dl.\n($\\beta{=}1$)"),
+        ("burst_corr_tdma", "Burst+C.\n($\\beta{=}1$)"),
+        ("tdma_rate_075", "Degrad.\n($\\beta{=}0.75$)"),
+        ("tdma_rate_050", "Severe\n($\\beta{=}0.5$)"),
         ("tdma_hetero", "Hetero.\n($\\delta_j$)"),
-        ("edge_limited_tdma", "Edge ltd.\n($B{=}1.0$)"),
     ]
     bar_methods = [
         ("rcr", "RCR", "#176b78"),
-        ("density", "Layer-1", "#6ba3ad"),
+        ("density", "Density", "#6ba3ad"),
         ("joint_dr", "Joint DR", "#3d5a80"),
         ("dpso", "DPSO", "#a0552e"),
         ("lyapunov", "Lyapunov", "#8c6a5d"),
     ]
 
     setup_rc()
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(WIDTH_IN, 2.08),
-                                   gridspec_kw={"width_ratios": [1.38, 1.0], "wspace": 0.28,
-                                                "left": 0.070, "right": 0.985, "top": 0.77, "bottom": 0.22})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(WIDTH_IN, 2.32),
+                                   gridspec_kw={"width_ratios": [1.14, 1.12], "wspace": 0.21,
+                                                "left": 0.066, "right": 0.990, "top": 0.78, "bottom": 0.23})
 
     # Panel (a): Grouped bars + UB diamond markers
     x = np.arange(len(workloads))
@@ -198,44 +198,44 @@ def make_tdma_fig():
         ax1.bar(x + (idx - 2) * w, vals, width=w * 0.90, color=col, label=mlbl, zorder=3)
 
     ub_vals = [t_ubs[wk]["mean"] for wk, _ in workloads]
-    ax1.scatter(x, ub_vals, marker="D", s=22, color="#111111", zorder=5, label="Clair. UB")
+    ax1.scatter(x, ub_vals, marker="D", s=20, color="#111111", zorder=5, label="Clair. UB")
     ax1.set_xticks(x)
-    ax1.set_xticklabels([lbl for _, lbl in workloads], fontsize=7.4)
-    ax1.set_ylabel("On-time completed value (%)", fontsize=8.4, color=TEXT)
-    ax1.set_ylim(60, 100)
-    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.18), ncol=6, fontsize=7.2,
-               frameon=False, handlelength=1.1, columnspacing=0.75, handletextpad=0.32)
+    ax1.set_xticklabels([lbl for _, lbl in workloads], fontsize=6.0)
+    ax1.set_ylabel("On-time completed value (%)", fontsize=8.3, color=TEXT)
+    ax1.set_ylim(48, 100)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.17), ncol=6, fontsize=6.6,
+               frameon=False, handlelength=0.95, columnspacing=0.55, handletextpad=0.25)
     style_ax(ax1)
-    ax1.set_title("(a) Completed value across TDMA rate and payload regimes", fontsize=8.4,
+    ax1.set_title("(a) Completed value across all seven TDMA regimes", fontsize=8.3,
                   fontweight="bold", color=TEXT, pad=22, loc="left")
 
     # Panel (b): Episode planning time & >0.1 s overrun rate (RCR vs Joint DR vs DPSO)
     x2 = np.arange(len(workloads))
-    w2 = 0.25
+    w2 = 0.26
     t_rcr = [arms[wk, "rcr"]["episode_seconds"] for wk, _ in workloads]
     t_jdr = [arms[wk, "joint_dr"]["episode_seconds"] for wk, _ in workloads]
     t_dpso = [arms[wk, "dpso"]["episode_seconds"] for wk, _ in workloads]
     ov_rcr = [arms[wk, "rcr"]["exceed_percent"] for wk, _ in workloads]
     ov_jdr = [arms[wk, "joint_dr"]["exceed_percent"] for wk, _ in workloads]
 
-    ax2.bar(x2 - w2, t_rcr, width=w2 * 0.88, color="#176b78", label="RCR", zorder=3)
-    ax2.bar(x2, t_jdr, width=w2 * 0.88, color="#3d5a80", label="Joint DR", zorder=3)
-    ax2.bar(x2 + w2, t_dpso, width=w2 * 0.88, color="#a0552e", label="DPSO", zorder=3)
+    ax2.bar(x2 - w2, t_rcr, width=w2 * 0.86, color="#176b78", label="RCR", zorder=3)
+    ax2.bar(x2, t_jdr, width=w2 * 0.86, color="#3d5a80", label="Joint DR", zorder=3)
+    ax2.bar(x2 + w2, t_dpso, width=w2 * 0.86, color="#a0552e", label="DPSO", zorder=3)
     for i in range(len(workloads)):
         lbl_r = f"{ov_rcr[i]:.1f}%"
-        lbl_j = f"{ov_jdr[i]:.0f}%"
+        lbl_j = f"{ov_jdr[i]:.1f}%"
         ax2.text(x2[i] - w2, t_rcr[i] + 0.18, lbl_r, ha="center", va="bottom",
-                 fontsize=6.5, color="#176b78", fontweight="bold")
+                 rotation=90, fontsize=6.1, color="#176b78", fontweight="bold")
         ax2.text(x2[i], t_jdr[i] + 0.18, lbl_j, ha="center", va="bottom",
-                 fontsize=6.5, color="#3d5a80", fontweight="bold")
+                 rotation=90, fontsize=6.1, color="#3d5a80", fontweight="bold")
     ax2.set_xticks(x2)
-    ax2.set_xticklabels([lbl for _, lbl in workloads], fontsize=7.4)
-    ax2.set_ylabel("Episode planning time (s)", fontsize=8.4, color=TEXT)
-    ax2.set_ylim(0, 11.4)
-    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, 1.18), ncol=3, fontsize=7.2,
-               frameon=False, handlelength=1.15, columnspacing=0.9)
+    ax2.set_xticklabels([lbl for _, lbl in workloads], fontsize=6.0)
+    ax2.set_ylabel("Episode planning time (s)", fontsize=8.3, color=TEXT)
+    ax2.set_ylim(0, 12.6)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, 1.17), ncol=3, fontsize=7.0,
+               frameon=False, handlelength=1.1, columnspacing=0.9)
     style_ax(ax2)
-    ax2.set_title("(b) Planning time (labels: >0.1 s overrun)", fontsize=8.4,
+    ax2.set_title("(b) Planning time (bar labels: >0.1 s overrun)", fontsize=8.3,
                   fontweight="bold", color=TEXT, pad=22, loc="left")
 
     out = PAPER / "fig_tdma_iotj.pdf"
