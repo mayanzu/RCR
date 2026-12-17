@@ -134,7 +134,7 @@ def main():
     tab_ref = (
         r"\begin{table*}[!t]" "\n"
         r"\centering\footnotesize" "\n"
-        r"\caption{On-Time Completed Value (\%) Against External Baselines Across Reference Workloads (Fixed Delay, 0.1\,s Budget)}" "\n"
+        r"\caption{On-Time Completed Value (\%) With Fixed Delay and a 100\,ms Budget (RCR With Midpoint Updates)}" "\n"
         r"\label{tab:reference}" "\n"
         r"\setlength{\tabcolsep}{4.2pt}" "\n"
         r"\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule" "\n"
@@ -175,7 +175,7 @@ def main():
         r"TDMA Regime & \textbf{RCR} (Plan) & Density & No search & Joint DR (Plan) & DPSO & Lyap. & Clair. UB & RCR $-$ DPSO (pp) \\ \midrule" "\n"
         + "\n".join(tdma_rows) + "\n"
         r"\bottomrule\end{tabular}" "\n"
-        r"\vspace{1pt}\par\noindent\parbox{\textwidth}{\footnotesize \textit{Notes.} Means over 30 paired streams. Parentheses give mean planning time per episode; brackets give paired 95\% CIs. Under nominal $\beta=1.0$, RCR significantly beats DPSO/Lyapunov in all four regimes ($p_{\rm Holm}\le 5.7\times10^{-4}$), beats Density in Edge ltd.\ ($p_{\rm Holm}=0.019$) and No search in Burst+Corr.\ ($p_{\rm Holm}=0.023$), and is statistically indistinguishable from Joint DR ($p_{\rm Holm}\ge 0.249$). Under degraded/heterogeneous links (bottom three rows), RCR significantly beats every baseline including Density, No search, and Joint DR ($p_{\rm Holm}\le 0.005$; Supplementary Table~S1).}" "\n"
+        r"\vspace{1pt}\par\noindent\parbox{\textwidth}{\footnotesize \textit{Notes.} Means over 30 paired streams. Parentheses give mean planning time per episode; brackets give paired 95\% CIs. RCR uses midpoint updates. The four nominal settings have no significant value difference between RCR and Joint DR after Holm adjustment. The last three favor RCR ($p_{\rm Holm}\le0.005$, Table~S1).}" "\n"
         r"\end{table*}"
     )
 
@@ -209,27 +209,29 @@ def main():
     tab_sweep = (
         r"\begin{table*}[!t]" "\n"
         r"\centering\footnotesize" "\n"
-        r"\caption{Completed Value, Optimality Gap Reduction (OGR), and Pure Layer-2 Search Gain Across Edge Load Multiplier $m$}" "\n"
+        r"\caption{Completed Value, Gap Reduction to the Offline Bound (OGR), and Layer-2 Search Gain Across Edge Load Multiplier $m$}" "\n"
         r"\label{tab:m_transition}" "\n"
         r"\setlength{\tabcolsep}{3.8pt}" "\n"
         r"\begin{tabular}{@{}crrrrrrrr@{}}\toprule" "\n"
         r"$m$ & \textbf{RCR} & Density & No search & Joint DR & Clair. UB & OGR & $\Delta$ Density (pp) & $\Delta$ No search (pp) \\ \midrule" "\n"
         + "\n".join(sweep_rows) + "\n"
         r"\bottomrule\end{tabular}" "\n"
-        r"\vspace{1pt}\par\noindent\parbox{\textwidth}{\footnotesize \textit{Notes.} Paired 95\% CIs over 30 streams. $\mathrm{OGR}=100\times(\mathrm{RCR}-\mathrm{Density})/(\mathrm{Clair.\,UB}-\mathrm{Density})$ measures the share of remaining optimality gap closed over \textit{Density}. \textit{No search} retains continuation without Layer-2 search; RCR beats \textit{No search} at every load ($p\le 0.008$, peaking at $+1.31$\,pp, $p=2.09\times10^{-6}$ at $m=2.0$).}" "\n"
+        r"\vspace{1pt}\par\noindent\parbox{\textwidth}{\footnotesize \textit{Notes.} Paired 95\% CIs over 30 streams. $\mathrm{OGR}=100\times(\mathrm{RCR}-\mathrm{Density})/(\mathrm{Clair.\,UB}-\mathrm{Density})$ measures the share of gap to the offline upper bound closed over \textit{Density}. \textit{No search} retains continuation without Layer-2 search; RCR with midpoint updates improves on \textit{No search} at every load ($p\le 0.008$, peaking at $+1.31$\,pp, $p=2.09\times10^{-6}$ at $m=2.0$).}" "\n"
         r"\end{table*}"
     )
 
-    # 4. Table VIII: 2x2 Orthogonal Cut Synergy + Exact FB-DP + Tighter-Budget Cut Ablation
+    # Table VIII. Cut variants and tighter budgets.
     e_fb = fb_eager["edge_dominant_100ms"]
     e_orig = co_arms["edge_dominant_100ms", "rcr_orig"]
     e_pl = co_arms["edge_dominant_100ms", "plain_lazy"]
     e_tup = co_arms["edge_dominant_100ms", "tuple_energy"]
     e_fb_ne = co_arms["edge_dominant_100ms", "rcr_fb_no_energy"]
     e_tup_ne = co_arms["edge_dominant_100ms", "tuple_no_energy"]
+    e_local = co_arms["edge_dominant_100ms", "event_local_fb"]
     cut_rows = [
-        rf"Edge ltd.\ (0.1\,s) & \textbf{{RCR (FB-DP + \eqref{{eq:capacity-row}})}} & \textbf{{{e_fb['value_percent']:.2f}}} & \textbf{{{e_fb['episode_seconds']:.2f}}} & \textbf{{{e_fb['total_conflict_rows']:,}}} & {e_fb['total_interval_rows']:,} & {e_fb['exceed_percent']:.2f}\% \\",
+        rf"Edge ltd.\ (0.1\,s) & \textbf{{RCR (FB-DP + \eqref{{eq:capacity-row}})}} & \textbf{{{e_fb['value_percent']:.2f}}} & {e_fb['episode_seconds']:.2f} & \textbf{{{e_fb['total_conflict_rows']:,}}} & {e_fb['total_interval_rows']:,} & {e_fb['exceed_percent']:.2f}\% \\",
         rf" & RCR (Midpoint + \eqref{{eq:capacity-row}}) & {e_orig['value_percent']:.2f} & {e_orig['episode_seconds']:.2f} & {e_orig['total_conflict_rows']:,} & {e_orig['total_interval_rows']:,} & \textbf{{{e_orig['exceed_percent']:.2f}\%}} \\",
+        rf" & Local (FB-DP + \eqref{{eq:capacity-row}}) & {e_local['value_percent']:.2f} & {e_local['episode_seconds']:.2f} & {e_local['total_conflict_rows']:,} & {e_local['total_interval_rows']:,} & {e_local['exceed_percent']:.2f}\% \\",
         rf" & Tuple + \eqref{{eq:capacity-row}} & {e_tup['value_percent']:.2f} & {e_tup['episode_seconds']:.2f} & {e_tup['total_conflict_rows']:,} & {e_tup['total_interval_rows']:,} & {e_tup['exceed_percent']:.2f}\% \\",
         r"\midrule",
         rf"Edge ltd.\ (0.1\,s, no \eqref{{eq:capacity-row}}) & \textbf{{RCR (FB-DP, no \eqref{{eq:capacity-row}})}} & \textbf{{{e_fb_ne['value_percent']:.2f}}} & \textbf{{{e_fb_ne['episode_seconds']:.2f}}} & \textbf{{{e_fb_ne['total_conflict_rows']:,}}} & 0 & {e_fb_ne['exceed_percent']:.2f}\% \\",
@@ -253,14 +255,14 @@ def main():
     tab_cuts = (
         r"\begin{table*}[!t]" "\n"
         r"\centering\footnotesize" "\n"
-        r"\caption{Orthogonal Cut-Mechanism Synergy ($2\times 2$ Ablation), Exact FB-DP Floor Lifting, and Tighter-Budget Sensitivity}" "\n"
+        r"\caption{Route Exclusions, Interval Checks and Planning Budgets Under Edge Congestion}" "\n"
         r"\label{tab:cut_ablation}" "\n"
         r"\setlength{\tabcolsep}{4.5pt}" "\n"
         r"\begin{tabular}{@{}llrrrrr@{}}\toprule" "\n"
         r"Workload (Budget) & Cut Variant & Value (\%) & Plan (s) & Feas.\ Cuts & Eq.\,\eqref{eq:capacity-row} Rows & $>$Budget \\ \midrule" "\n"
         + "\n".join(cut_rows) + "\n"
         r"\bottomrule\end{tabular}" "\n"
-        r"\vspace{1pt}\par\noindent\parbox{\textwidth}{\footnotesize \textit{Notes.} All rows use the unified 30 paired streams (seeds 20463000--20463029) under full-decision timing. Without \eqref{eq:capacity-row}, release-floor cuts reduce feasibility cuts by 71.1\% (6,431 vs.\ 22,236), cut planning time by $0.88$\,s/ep.\ ($p=0.0011$), and gain $+0.51$\,pp ($p=0.092$) over Tuple. Combined with \eqref{eq:capacity-row}, exact FB-DP lifting achieves the highest value (74.86\%), fastest planning (3.76\,s, lift overhead $0.007$\,s/ep.), and 79\% fewer feasibility cuts than Tuple (182 vs.\ 855). Supplementary Table~S2 reports full profiling across Primary, Edge limited, and Tight deadlines.}" "\n"
+        r"\vspace{1pt}\par\noindent\parbox{\textwidth}{\footnotesize \textit{Notes.} Means over 30 streams, except cut and row counts (totals) and overruns (pooled decisions). Local and Tuple do not reuse conflicts across decisions. At 100\,ms, RCR inserts stored cuts up front with interval checks and on demand without them. The eager FB-DP row is a separate run on the same seeds. Supplementary Table~S2 gives the timing breakdown.}" "\n"
         r"\end{table*}"
     )
 
@@ -295,7 +297,7 @@ def main():
         r"Workload & Calls & LBBD ms (TO\%) & MILP+\eqref{eq:capacity-row} ms (TO\%) & MILP (prefix) ms (TO\%) & Vars/Rows (LBBD / MILP) & Mono E2E Val (Plan, $>$0.1\,s) \\ \midrule" "\n"
         + "\n".join(mono_rows) + "\n"
         r"\bottomrule\end{tabular}" "\n"
-        r"\vspace{2pt}\par\noindent\parbox{\textwidth}{\footnotesize \textit{Notes.} Matched-snapshot columns give mean elapsed ms (including model build) and solver timeout rate (TO\%) across identical candidate pools and remaining 100\,ms budgets; \textit{MILP (prefix)} includes deadline-prefix rows \eqref{eq:prefix-filter} only, while \textit{MILP+\eqref{eq:capacity-row}} adds critical interval rows. In full-episode 30-stream execution (rightmost column), RCR beats Monolithic E2E by $+0.30$\,pp ($p=0.020$, 93.21\% vs.\ 92.91\%, 3.22 vs.\ 5.53\,s) in Primary and $+0.15$\,pp ($p=0.352$, 74.77\% vs.\ 74.62\%, 4.83 vs.\ 8.02\,s) in Edge limited, with 8--11$\times$ fewer budget overruns.}" "\n"
+        r"\vspace{2pt}\par\noindent\parbox{\textwidth}{\footnotesize \textit{Notes.} Matched-snapshot columns give mean elapsed ms (including model build) and solver timeout rate (TO\%) across identical candidate pools and remaining 100\,ms budgets; \textit{MILP (prefix)} includes deadline-prefix rows \eqref{eq:prefix-filter} only, while \textit{MILP+\eqref{eq:capacity-row}} adds critical interval rows. Elapsed time includes all stopping reasons. TO counts solver timeouts only. The LBBD runs use midpoint updates.}" "\n"
         r"\end{table*}"
     )
 
@@ -316,7 +318,7 @@ def main():
     tab_alns = (
         r"\begin{table*}[!t]" "\n"
         r"\centering\footnotesize" "\n"
-        r"\caption{Comparison With Strengthened Adaptive Large Neighborhood Search (ALNS) Under Matched (0.1\,s) and Extended (2.0\,s) Budgets}" "\n"
+        r"\caption{RCR With Midpoint Updates and Adaptive Large Neighborhood Search (ALNS)}" "\n"
         r"\label{tab:probes}" "\n"
         r"\setlength{\tabcolsep}{5pt}" "\n"
         r"\begin{tabular}{@{}llrrrrr@{}}\toprule" "\n"
@@ -371,7 +373,7 @@ def main():
         r"Hefei Workload & \textbf{RCR} & Density & No search & Joint DR & ALNS 0.1\,s & DPSO & Clair. UB & RCR $-$ Density (pp) \\ \midrule" "\n"
         + "\n".join(osm_rows) + "\n"
         r"\bottomrule\end{tabular}" "\n"
-        r"\vspace{1pt}\par\noindent\parbox{\textwidth}{\footnotesize \textit{Notes.} Hefei OSM graph (3,113 nodes, 4,710 directed links; 30 paired streams, seeds 20464000--20464029). Fixed-delay Coalition-V means are 86.32\% (Primary, $\Delta=+3.22$\,pp, $p_{\rm Holm}=1.46\times10^{-4}$), 66.36\% (Edge ltd., $+3.72$\,pp, $p_{\rm Holm}=8.61\times10^{-7}$), and 53.45\% (Tight dl., $+1.43$\,pp, $p_{\rm Holm}=0.102$); fixed-delay RCR vs.\ Density gives $p_{\rm Holm}=0.012$ (Primary), $0.002$ (Edge ltd.), and $0.122$ (Tight dl.). Under 3-RSU V2I-TDMA ($\beta(x_j)\in[0.35,1.00]$), Lyapunov scores 74.25\% (Primary) and 55.97\% (Edge ltd.); in Edge ltd.\ V2I-TDMA, RCR significantly beats Density ($p_{\rm Holm}=9.54\times10^{-5}$), No search ($p_{\rm Holm}=0.0012$), Joint DR ($+0.82$\,pp, $p_{\rm Holm}=0.0018$), DPSO ($+4.13$\,pp), and Lyapunov ($+9.25$\,pp), while matching ALNS 0.1\,s ($+0.11$\,pp) at half the runtime (3.86 vs.\ 7.59\,s) and $10\times$ fewer overruns (2.1\% vs.\ 20.2\%).}" "\n"
+        r"\vspace{1pt}\par\noindent\parbox{\textwidth}{\footnotesize \textit{Notes.} Hefei OSM graph (3,113 nodes, 4,710 directed links; 30 paired streams, seeds 20464000--20464029). Fixed-delay Coalition-V means are 86.32\% (Primary, $\Delta=+3.22$\,pp, $p_{\rm Holm}=1.46\times10^{-4}$), 66.36\% (Edge ltd., $+3.72$\,pp, $p_{\rm Holm}=8.61\times10^{-7}$), and 53.45\% (Tight dl., $+1.43$\,pp, $p_{\rm Holm}=0.102$); fixed-delay RCR vs.\ Density gives $p_{\rm Holm}=0.012$ (Primary), $0.002$ (Edge ltd.), and $0.122$ (Tight dl.). RCR uses midpoint updates for fixed delays and FB-DP for site-dependent rates. Parentheses give mean planning time per episode. Under 3-RSU V2I, Lyapunov scores 74.25\% (Primary) and 55.97\% (Edge limited). Paired comparisons are in Supplementary Table~S1.}" "\n"
         r"\end{table*}"
     )
 

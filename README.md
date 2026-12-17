@@ -10,6 +10,10 @@ This package runs and verifies the algorithm standalone. The core algorithm,
 model, and comparison policies retain their original sources; scripts are
 adapted to this package layout.
 
+## Table renderer alignment in v2.1.1
+
+Release `v2.1.1` aligns `supplement/code/analysis/render_iotj_tables.py` with the final submission tables (adding the event-local `Local (FB-DP + (11))` row to Table VIII and clarifying midpoint vs.\ FB-DP attributions and captions across Tables V–XI). All archived datasets, frozen core hashes, and mechanism tests remain byte-identical to `v2.1.0`.
+
 ## Exact FB-DP lifting, 3-RSU V2I-TDMA, and latency upgrades in v2.1.0
 
 This release adds the exact forward--backward subset DP (FB-DP) analytical release-floor lifting solver (`supplement/code/analysis/rcr_upgraded.py`), 2×2 orthogonal cut ablations, full-episode monolithic MILP comparisons, non-paused real-time compute-latency injection checks, and the 3-RSU spatially heterogeneous 5.9 GHz V2I-TDMA experiment on the 3,113-node Hefei road network (`supplement/code/analysis/upgrade_results/`). The frozen core under `code/rosr/` and `code/runtime/` remains byte-identical so `scripts/verify_package.py` stays 100% green.
